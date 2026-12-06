@@ -20,11 +20,12 @@ EXAMPLES = [
     },
 ]
 
+#This part now keeps notes as template data, not executable template source
 LAYOUT = """
 <article class="letter">
   <p class="dear">Dear {{ recipient }},</p>
   <div class="body">
-NOTE
+{{ note }}
   </div>
   <p class="sign">— {{ sender }}</p>
 </article>
@@ -53,11 +54,12 @@ def compose():
             result=None,
             error="Recipient, sender, and a note are required.",
         ), 400
-    source = LAYOUT.replace("NOTE", note)
     try:
-        rendered = app.jinja_env.from_string(source).render(
+        #This part renders the note as escaped data, not an executable Jinja source
+        rendered = app.jinja_env.from_string(LAYOUT).render(
             recipient=escape(recipient),
             sender=escape(sender),
+            note=escape(note),
         )
     except Exception:
         return render_template(
